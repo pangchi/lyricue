@@ -2,6 +2,19 @@
 
 All notable changes to this project are documented here.
 
+## [0.3.3] - 2026-12-01
+
+### Added
+- **VS Code + Arduino CLI workflow:**
+  - `tools/acli.py`, with the commands `setup`, `build`, `upload`, `uploadfs`, `all`, `monitor`, `erase`, `ports` and `compiledb`.
+  - It pins Arduino-ESP32 2.0.17 and the library versions, sets the N16R8 board options, raises the app size limit to match `partitions.csv`, and adds the `lv_conf.h` include path.
+  - LittleFS font upload via the core's bundled `mklittlefs` and `esptool`.
+  - Serial port auto-detection, `--board`, `--usb-cdc` and `--dry-run`.
+- `.vscode/tasks.json` (all helper commands; Build is the default build task), `c_cpp_properties.json` (IntelliSense from `compile_commands.json`), `extensions.json` and `settings.json`.
+
+### Changed
+- `.gitignore` keeps the shared `.vscode/` files and ignores `build/`.
+
 ## [0.3.2] - 2026-12-01
 
 ### Added

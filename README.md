@@ -66,6 +66,36 @@ pio run -t uploadfs     # data/lyrics.ttf -> LittleFS
 pio device monitor
 ```
 
+**VS Code + Arduino CLI**
+
+Install [Arduino CLI](https://arduino.github.io/arduino-cli/latest/installation/) (on your PATH) and Python 3, then open the project folder in VS Code. Everything runs through **Terminal → Run Task…** (or `python tools/acli.py <command>` in any terminal):
+
+| Task | Command | What it does |
+|---|---|---|
+| Setup | `setup` | Installs Arduino-ESP32 **2.0.17** (the same core PlatformIO uses here), lvgl 9.2.2, LovyanGFX 1.2.0 and ArduinoJson 7.2.1. Run once |
+| Build | `build` | Compiles (also **Ctrl+Shift+B**) |
+| Upload firmware | `upload` | Builds and flashes |
+| Upload font (LittleFS) | `uploadfs` | Packs `data/` with `mklittlefs` and writes it at the LittleFS offset from `partitions.csv` |
+| Upload all | `all` | Firmware, then font. Use this the first time |
+| Serial monitor | `monitor` | 115200 baud. Type `status` or `factory-reset` here |
+| IntelliSense database | `compiledb` | Writes `build/arduino/compile_commands.json`, which `.vscode/c_cpp_properties.json` already points to |
+| Erase entire flash | `erase` | Full wipe: firmware, font and settings (asks first) |
+
+The tasks ask for a serial port. Leave it blank to auto-detect (works when one board is plugged in), or enter something like `COM5` or `/dev/ttyUSB0`.
+
+The helper takes care of the parts Arduino CLI doesn't handle on its own:
+- **Board options:** `esp32:esp32:esp32s3:FlashSize=16M,PSRAM=opi` for N16R8 boards.
+- **App size limit:** raised to the 4 MB app slot in `partitions.csv`. The sketch's `partitions.csv` is picked up automatically, but the size check would otherwise use the 16 MB default scheme's smaller limit.
+- **`lv_conf.h`:** found through an include path, so nothing gets copied into your Arduino libraries folder.
+- **Font upload:** done with the `mklittlefs` and `esptool` bundled with the ESP32 core, since Arduino CLI has no `uploadfs` command.
+
+Options:
+- `--board sunton|st7796|wokwi` overrides the board choice in `config.h`.
+- `--usb-cdc` is for boards whose only USB socket is the ESP32-S3's native USB. With no serial output after flashing, try it.
+- `--dry-run` prints the commands without running them.
+
+Don't open the folder with the PlatformIO extension at the same time, because it rewrites `.vscode/c_cpp_properties.json`. Pick one toolchain per checkout.
+
 **Arduino IDE 2.x**
 
 1. Install the *esp32* boards package by Espressif, plus the libraries **lvgl 9.2.x**, **LovyanGFX ≥ 1.2** and **ArduinoJson 7.x**.
@@ -251,6 +281,8 @@ Lyricue/            sketch folder (also PlatformIO src_dir)
   partitions.csv    16 MB layout with ~11.9 MB LittleFS
 data/lyrics.ttf     bundled CJK font (Noto Sans CJK SC subset) -> LittleFS
 data/OFL.txt        font licence (SIL OFL 1.1)
+tools/acli.py       Arduino CLI helper (setup/build/upload/uploadfs/monitor/erase)
+.vscode/            tasks for the helper + IntelliSense config
 tools/make_font.py  CJK font subsetter
 tools/get_token.py  sign in on your PC, print a refresh token
 tools/wokwi_merge.py  merge app + LittleFS into one Wokwi flash image

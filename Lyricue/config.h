@@ -102,4 +102,4 @@
 // (setInsecure). Fine for a hobby device on your own hotspot; see README.
 #define TLS_INSECURE 1
 
-#define APP_VERSION "0.3.2"
+#define APP_VERSION "0.3.3"
