@@ -1,0 +1,15 @@
+# Wokwi simulator config (VS Code "Wokwi Simulator" extension).
+# Build first:  pio run -e wokwi
+# For the CJK font as well, build the merged image and point firmware at it
+# (see README, "Simulate with Wokwi").
+[wokwi]
+version = 1
+firmware = '.pio/build/wokwi/firmware.bin'
+elf = '.pio/build/wokwi/firmware.elf'
+# firmware = '.pio/build/wokwi/merged.bin'
+
+# Uncomment to reach the setup page from your browser at http://localhost:8180/
+# (needs the Wokwi Private IoT Gateway, see Wokwi docs)
+# [[net.forward]]
+# from = "localhost:8180"
+# to = "target:80"
